@@ -1,0 +1,12 @@
+# Kept separate from service/requirements.txt so the lightweight serving
+# image never pulls in a GPU-scale dependency tree. Install these only when
+# actually running a training job:
+#   pip install -r training/requirements-training.txt
+#
+# Pin exact versions before a real run and record them in the adapter
+# registry entry's "notes" field for reproducibility (spec section 3.5).
+torch==2.5.0
+transformers==4.46.0
+peft==0.13.2
+datasets==3.0.1
+accelerate==1.0.1

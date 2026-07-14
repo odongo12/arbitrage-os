@@ -1,0 +1,10 @@
+fastapi==0.138.1
+pydantic==2.13.4
+uvicorn[standard]==0.49.0
+python-multipart==0.0.20
+
+# Optional: wire a real HF text model into generate.py instead of the local
+# template path. Uncomment and pin a commit SHA (not a moving tag) if used.
+# transformers==4.46.0
+# torch==2.5.0
+# outlines==0.1.0

@@ -1,0 +1,28 @@
+# GHCR + Render-shaped variant, matching the proven deployment path used by
+# the prior RNAiCropDesignerGPT build (build-and-push.yml pushes this image
+# to ghcr.io, then Render pulls it — see .github/workflows/build-and-push.yml).
+# Functionally identical to Dockerfile; kept separate so the HF-Space image
+# (fixed port 7860, /data volume) and the Render image (PORT env var,
+# ephemeral disk unless a Render disk is attached) can diverge later
+# without cross-contaminating each other.
+#   docker build -t arbitrage-os -f service/Dockerfile.ghcr service/
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . /app/service
+
+ENV ARBITRAGE_OS_DATA_DIR=/data
+ENV VAULT_DIR=/data/vault
+RUN mkdir -p /data
+
+# Render injects $PORT at runtime; default to 8000 for local/other hosts.
+ENV PORT=8000
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn service.main:app --host 0.0.0.0 --port ${PORT} --app-dir /app"]
